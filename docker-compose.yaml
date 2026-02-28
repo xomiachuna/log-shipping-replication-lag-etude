@@ -1,0 +1,14 @@
+services:
+  primary:
+    image: postgres:14
+    ports:
+      - 5432:5432
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+    volumes:
+      - primary:/var/lib/postgresql
+      - ./postgresql.conf:/var/lib/postgresql/data/postgresql.conf:ro
+
+volumes:
+  primary:
