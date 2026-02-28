@@ -1,5 +1,21 @@
 services:
+  # this sets up proper permissions on the wal archive volume
+  setup-archive-volume:
+    image: busybox
+    environment:
+      # uid of postgres
+      TARGET_UID: 999
+      # guid of postgres
+      TARGET_GID: 999
+    volumes:
+      - ./data/wal:/mnt/wal-archive
+    command: 'sh -c "chown -R $$TARGET_UID:$$TARGET_GID /mnt/wal-archive"'
+
   primary:
+    depends_on:
+      setup-archive-volume:
+        condition: service_completed_successfully
+
     image: postgres:14
     ports:
       - 5432:5432
@@ -7,8 +23,9 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_USER: postgres
     volumes:
-      - primary:/var/lib/postgresql
-      - ./postgresql.conf:/var/lib/postgresql/data/postgresql.conf:ro
+      - ./postgresql.conf:/etc/config/postgresql.conf
+      - ./data/pg:/var/lib/postgresql/data
+      # see data/postgresql.conf archive_command option
+      - ./data/wal:/mnt/wal-archive
+    command: postgres -c config_file=/etc/config/postgresql.conf -c hba_file=/var/lib/postgresql/data/pg_hba.conf
 
-volumes:
-  primary:
