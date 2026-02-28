@@ -19,6 +19,10 @@ make write
 ```
 make read-primary
 ```
+5. Create a basebackup (placed in `data/backups`)
+```
+make backup
+```
 ## Teardown
 ```
 make down
