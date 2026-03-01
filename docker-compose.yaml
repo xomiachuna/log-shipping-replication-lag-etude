@@ -24,8 +24,26 @@ services:
       POSTGRES_USER: postgres
     volumes:
       - ./postgresql.conf:/etc/config/postgresql.conf
-      - ./data/pg:/var/lib/postgresql/data
+      - ./data/primary:/var/lib/postgresql/data
       # see data/postgresql.conf archive_command option
       - ./data/wal:/mnt/wal-archive
     command: postgres -c config_file=/etc/config/postgresql.conf -c hba_file=/var/lib/postgresql/data/pg_hba.conf
+
+  secondary:
+    depends_on:
+      setup-archive-volume:
+        condition: service_completed_successfully
+
+    image: postgres:14
+    ports:
+      - 5433:5432
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+    volumes:
+      - ./postgresql.conf:/etc/config/postgresql.conf
+      - ./data/secondary:/var/lib/postgresql/data
+      # see data/postgresql.conf archive_command option
+      - ./data/wal:/mnt/wal-archive-source
+    command: postgres -c config_file=/etc/config/postgresql.conf -c hba_file=/var/lib/postgresql/data/pg_hba.conf -c hot_standby=true
 
