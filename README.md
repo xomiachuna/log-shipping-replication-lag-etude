@@ -38,7 +38,7 @@ docker compose logs secondary -f
 watch make view-diff
 ```
 In another terminal session make a write with `make write` and check the output
-of the above command, should be like this:
+of the above command, should be like this (indicating a replication lag):
 ```
 bash -c "diff -s <(make read-primary) <(make read-replica)"
 4c4
@@ -47,6 +47,11 @@ bash -c "diff -s <(make read-primary) <(make read-replica)"
 >   1725
 make: *** [Makefile:55: view-diff] Error 1
 ```
+After some time it will return back to showing something like this:
+```
+Files /proc/self/fd/11 and /proc/self/fd/12 are identical
+```
+meaning that the replication lag dissapeared.
 ## Teardown
 This will require a sudo password to nuke the contents of `./data` which has
 folders owned by postgres.
